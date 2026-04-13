@@ -1,53 +1,115 @@
-<!-- management.html -->
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Management Dashboard</title>
-</head>
+<head><title>Management & Staff Dashboard</title></head>
 <body>
-    <h2>Manager Dashboard</h2>
+    <h2>Management & Staff Dashboard</h2>
     <a href="login.html">Logout</a>
 
-    <h3>Daily Business Summary</h3>
-    <table border="1">
-        <tr>
-            <th>Date</th>
-            <th>Total Vehicles Serviced</th>
-            <th>Daily Revenue</th>
-        </tr>
-        <tr>
-            <td>2026-04-13</td>
-            <td>15</td>
-            <td>$750.00</td>
-        </tr>
-    </table>
+    <hr>
+    <h3>Vehicle Search</h3>
+    <input type="text" id="searchBox" placeholder="Enter Vehicle Number (e.g. TN01AB1234)">
+    <button type="button" onclick="searchVehicle()">Search Vehicle</button>
+    <button type="button" onclick="loadDashboard()">Show All Records</button>
 
     <hr>
+    <h3>Daily Revenue & Statistics (Manager View)</h3>
+    <p>Total Vehicles Serviced: <b id="totalV">0</b></p>
+    <p>Total Daily Revenue: <b id="totalR">₹0</b></p>
 
-    <h3>Vehicle Based Search</h3>
-    <form>
-        <label>Search by Vehicle Number:</label>
-        <input type="text" placeholder="Enter Registration No.">
-        <button type="button" onclick="alert('Searching database for vehicle...')">Search</button>
-    </form>
-
-    <h3>Service Records</h3>
-    <table border="1">
-        <tr>
-            <th>Vehicle No</th>
-            <th>Service Type</th>
-            <th>Status</th>
-        </tr>
-        <tr>
-            <td>TN-01-AB-1234</td>
-            <td>Oil Change</td>
-            <td>Completed</td>
-        </tr>
-        <tr>
-            <td>TN-05-XY-9999</td>
-            <td>Full Car Wash</td>
-            <td>In Progress</td>
-        </tr>
+    <hr>
+    <h3>Service Operations (Staff View)</h3>
+    <table border="1" id="recordsTable" style="width:100%; text-align:left;">
+        <thead>
+            <tr style="background-color: #eee;">
+                <th>Vehicle No</th>
+                <th>Type</th>
+                <th>Service</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- Records will appear here -->
+        </tbody>
     </table>
+
+    <script>
+        // Function to load all records and calculate revenue
+        function loadDashboard() {
+            const records = JSON.parse(localStorage.getItem('serviceRecords')) || [];
+            const body = document.getElementById('tableBody');
+            let revenue = 0;
+            body.innerHTML = "";
+
+            if (records.length === 0) {
+                body.innerHTML = "<tr><td colspan='6' style='text-align:center;'>No bookings found in the system.</td></tr>";
+            }
+
+            records.forEach((r, index) => {
+                revenue += r.price;
+                body.innerHTML += `
+                    <tr id="row-${index}">
+                        <td>${r.vNum}</td>
+                        <td>${r.vType}</td>
+                        <td>${r.service}</td>
+                        <td>₹${r.price}</td>
+                        <td><b>${r.status}</b></td>
+                        <td>
+                            ${r.status === 'Pending' ? 
+                            `<button onclick="updateStatus(${index})">Mark as Serviced</button>` : 
+                            `Completed`}
+                        </td>
+                    </tr>`;
+            });
+
+            document.getElementById('totalV').innerText = records.length;
+            document.getElementById('totalR').innerText = "₹" + revenue;
+        }
+
+        // Improved Search Function
+        function searchVehicle() {
+            const query = document.getElementById('searchBox').value.trim().toUpperCase();
+            const records = JSON.parse(localStorage.getItem('serviceRecords')) || [];
+            const body = document.getElementById('tableBody');
+
+            if (!query) {
+                alert("Please enter a vehicle number.");
+                return;
+            }
+
+            // Filter the table to show only the searched vehicle
+            const filteredRecords = records.filter(r => r.vNum.toUpperCase().includes(query));
+
+            if (filteredRecords.length > 0) {
+                body.innerHTML = ""; // Clear table
+                filteredRecords.forEach((r) => {
+                    body.innerHTML += `
+                        <tr style="background-color: #ffffcc;">
+                            <td>${r.vNum}</td>
+                            <td>${r.vType}</td>
+                            <td>${r.service}</td>
+                            <td>₹${r.price}</td>
+                            <td><b>${r.status}</b></td>
+                            <td>(Search Result)</td>
+                        </tr>`;
+                });
+            } else {
+                alert("No record found for: " + query);
+                loadDashboard(); // Reset to show all
+            }
+        }
+
+        // Update status from Pending to Serviced
+        function updateStatus(index) {
+            let records = JSON.parse(localStorage.getItem('serviceRecords'));
+            records[index].status = "Serviced";
+            localStorage.setItem('serviceRecords', JSON.stringify(records));
+            loadDashboard(); // Refresh table
+        }
+
+        // Load data automatically when page opens
+        window.onload = loadDashboard;
+    </script>
 </body>
 </html>

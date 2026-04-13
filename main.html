@@ -1,41 +1,63 @@
 <!-- main.html -->
 <!DOCTYPE html>
 <html>
-<head>
-    <title>Service Booking</title>
-</head>
+<head><title>Book Service</title></head>
 <body>
-    <h2>Book Your Service</h2>
+    <h2>Vehicle Service Booking</h2>
     <a href="login.html">Logout</a>
-
-    <h3>Available Services</h3>
-    <ul>
-        <li>Oil Change - $50</li>
-        <li>Brake Inspection - $30</li>
-        <li>Full Car Wash - $20</li>
-        <li>Tire Rotation - $40</li>
-    </ul>
-
-    <form action="payment.html">
+    <form id="bookingForm">
         <h3>Vehicle Details</h3>
-        <label>Vehicle Number:</label>
-        <input type="text" required><br>
-        <label>Model/Brand:</label>
-        <input type="text" required>
+        <label>Vehicle Type:</label>
+        <select id="vType" onchange="updateServiceMenu()" required>
+            <option value="">--Select Type--</option>
+            <option value="Car">Car</option>
+            <option value="Two-Wheeler">Two-Wheeler</option>
+        </select><br>
 
-        <h3>Appointment Details</h3>
-        <label>Select Service:</label>
-        <select required>
-            <option value="50">Oil Change ($50)</option>
-            <option value="30">Brake Inspection ($30)</option>
-            <option value="20">Full Car Wash ($20)</option>
-            <option value="40">Tire Rotation ($40)</option>
+        <label>Vehicle Number:</label> <input type="text" id="vNum" required><br>
+
+        <label>Service Type & Charges:</label>
+        <select id="serviceType" required>
+            <option value="">--Select Vehicle First--</option>
         </select><br>
         
-        <label>Preferred Date:</label>
-        <input type="date" required><br><br>
-        
-        <button type="submit">Proceed to Payment</button>
+        <label>Appointment Date:</label> <input type="date" id="vDate" required><br><br>
+        <button type="button" onclick="goToPayment()">Proceed to Payment</button>
     </form>
+
+    <script>
+        function updateServiceMenu() {
+            const type = document.getElementById('vType').value;
+            const sSelect = document.getElementById('serviceType');
+            sSelect.innerHTML = "";
+            if(type === "Car") {
+                sSelect.innerHTML = `
+                    <option value="Full Service" data-price="5000">Full Service (₹5000)</option>
+                    <option value="Oil Change" data-price="1500">Oil Change (₹1500)</option>
+                    <option value="Wheel Alignment" data-price="800">Wheel Alignment (₹800)</option>`;
+            } else if(type === "Two-Wheeler") {
+                sSelect.innerHTML = `
+                    <option value="General Service" data-price="1200">General Service (₹1200)</option>
+                    <option value="Chain Overhaul" data-price="400">Chain Overhaul (₹400)</option>
+                    <option value="Brake Check" data-price="300">Brake Check (₹300)</option>`;
+            }
+        }
+
+        function goToPayment() {
+            const select = document.getElementById('serviceType');
+            if(!select.value) { alert("Please select a service"); return; }
+            const booking = {
+                id: "BK" + Math.floor(Math.random() * 1000),
+                vType: document.getElementById('vType').value,
+                vNum: document.getElementById('vNum').value.toUpperCase(),
+                service: select.value,
+                price: parseInt(select.options[select.selectedIndex].getAttribute('data-price')),
+                date: document.getElementById('vDate').value,
+                status: "Pending"
+            };
+            localStorage.setItem('tempBooking', JSON.stringify(booking));
+            window.location.href = "payment.html";
+        }
+    </script>
 </body>
 </html>
