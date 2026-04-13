@@ -1,0 +1,53 @@
+<!-- management.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Management Dashboard</title>
+</head>
+<body>
+    <h2>Manager Dashboard</h2>
+    <a href="login.html">Logout</a>
+
+    <h3>Daily Business Summary</h3>
+    <table border="1">
+        <tr>
+            <th>Date</th>
+            <th>Total Vehicles Serviced</th>
+            <th>Daily Revenue</th>
+        </tr>
+        <tr>
+            <td>2026-04-13</td>
+            <td>15</td>
+            <td>$750.00</td>
+        </tr>
+    </table>
+
+    <hr>
+
+    <h3>Vehicle Based Search</h3>
+    <form>
+        <label>Search by Vehicle Number:</label>
+        <input type="text" placeholder="Enter Registration No.">
+        <button type="button" onclick="alert('Searching database for vehicle...')">Search</button>
+    </form>
+
+    <h3>Service Records</h3>
+    <table border="1">
+        <tr>
+            <th>Vehicle No</th>
+            <th>Service Type</th>
+            <th>Status</th>
+        </tr>
+        <tr>
+            <td>TN-01-AB-1234</td>
+            <td>Oil Change</td>
+            <td>Completed</td>
+        </tr>
+        <tr>
+            <td>TN-05-XY-9999</td>
+            <td>Full Car Wash</td>
+            <td>In Progress</td>
+        </tr>
+    </table>
+</body>
+</html>
